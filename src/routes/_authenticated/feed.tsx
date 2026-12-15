@@ -5,13 +5,13 @@ import { Newspaper } from "lucide-react";
 import { EmptyState, PageHeader, PageLoading, RouteError } from "@/components/app/bits";
 import { ComplaintCard } from "@/components/app/complaint-card";
 import { Button } from "@/components/ui/button";
-import { complaintsQuery } from "@/lib/queries";
+import { feedQuery } from "@/lib/queries";
 
 const PAGE = 12;
 
 export const Route = createFileRoute("/_authenticated/feed")({
   head: () => ({ meta: [{ title: "Campus feed — Clean Connect" }, { name: "robots", content: "noindex" }] }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(complaintsQuery({ limit: PAGE })),
+  loader: ({ context }) => context.queryClient.ensureQueryData(feedQuery(PAGE)),
   pendingComponent: PageLoading,
   errorComponent: RouteError,
   notFoundComponent: () => <p>Not found.</p>,
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/feed")({
 
 function FeedPage() {
   const [limit, setLimit] = useState(PAGE);
-  const { data = [], isFetching } = useQuery({ ...complaintsQuery({ limit }), placeholderData: keepPreviousData });
+  const { data = [], isFetching } = useQuery({ ...feedQuery(limit), placeholderData: keepPreviousData });
 
   return (
     <div>

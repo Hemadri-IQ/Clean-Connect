@@ -40,6 +40,8 @@ export interface Complaint {
   reporter: { full_name: string } | null;
   assignee: { full_name: string } | null;
   images: ComplaintImage[];
+  /** True for the campus-feed view: no GPS, people, notes or before/after photos. */
+  limited: boolean;
 }
 
 const COMPLAINT_SELECT =
@@ -99,8 +101,52 @@ async function fetchComplaints(filter: ComplaintFilter): Promise<Complaint[]> {
     .limit(filter.limit);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as Complaint[];
-  return withPhotoUrls(rows.map((r) => ({ ...r, images: r.images ?? [] })));
+  return withPhotoUrls(rows.map((r) => ({ ...r, images: r.images ?? [], limited: false })));
 }
+
+/** The campus feed: every complaint, but only the details meant for the whole campus. */
+async function fetchFeed(limit: number, id?: string): Promise<Complaint[]> {
+  const { data, error } = await supabase.rpc(
+    "campus_feed",
+    id ? { _limit: 1, _id: id } : { _limit: limit },
+  );
+  if (error) throw new Error(error.message);
+  return withPhotoUrls(
+    (data ?? []).map((r) => ({
+      id: r.id,
+      code: r.code,
+      description: r.description,
+      location_category: r.location_category,
+      location_name: r.location_name,
+      floor: r.floor,
+      room: r.room,
+      area_detail: r.area_detail,
+      latitude: null,
+      longitude: null,
+      status: r.status,
+      waste_category: r.waste_category,
+      due_at: r.due_at,
+      created_at: r.created_at,
+      resolved_at: r.resolved_at,
+      reporter_id: "",
+      assigned_to: null,
+      resolution_note: null,
+      department: r.department ? { name: r.department } : null,
+      reporter: null,
+      assignee: null,
+      images: r.photo_path
+        ? [{ id: r.id, kind: "report" as const, path: r.photo_path, url: null }]
+        : [],
+      limited: true,
+    })),
+  );
+}
+
+export const feedQuery = (limit: number) =>
+  queryOptions({
+    queryKey: ["complaints", "feed", limit],
+    queryFn: () => fetchFeed(limit),
+  });
 
 export const complaintsQuery = (filter: ComplaintFilter) =>
   queryOptions({
@@ -128,8 +174,12 @@ export const complaintQuery = (id: string) =>
           .order("created_at"),
       ]);
       if (complaint.error) throw new Error(complaint.error.message);
-      if (!complaint.data) return null;
-      const row = complaint.data as unknown as Complaint;
+      if (!complaint.data) {
+        // Not the reporter, the assignee or an administrator: show the campus-feed view.
+        const [feedItem] = await fetchFeed(1, id);
+        return feedItem ? { complaint: feedItem, history: [] as StatusEvent[] } : null;
+      }
+      const row = { ...(complaint.data as unknown as Complaint), limited: false };
       const [withUrls] = await withPhotoUrls([{ ...row, images: row.images ?? [] }]);
       return { complaint: withUrls ?? row, history: (history.data ?? []) as StatusEvent[] };
     },
@@ -316,13 +366,7 @@ export const rewardsQuery = (userId: string) =>
           .eq("user_id", userId)
           .order("created_at", { ascending: false })
           .limit(15),
-        supabase
-          .from("profiles")
-          .select("id, full_name, points")
-          .gt("points", 0)
-          .order("points", { ascending: false })
-          .order("id")
-          .limit(10),
+        supabase.rpc("leaderboard"),
       ]);
       const failed = badges.error ?? earned.error ?? activities.error ?? leaders.error;
       if (failed) throw new Error(failed.message);

@@ -8,6 +8,13 @@
       "when": 1797326577388,
       "tag": "0000_clean_connect_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797327600456,
+      "tag": "0001_tighten_read_access",
+      "breakpoints": true
     }
   ]
 }

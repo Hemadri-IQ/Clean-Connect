@@ -2,12 +2,34 @@ import { useRef, useState } from "react";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { format, formatDistanceToNow } from "date-fns";
-import { ArrowLeft, Building2, CalendarClock, ExternalLink, ImagePlus, Loader2, MapPin, User } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  CalendarClock,
+  ExternalLink,
+  ImagePlus,
+  Loader2,
+  MapPin,
+  User,
+} from "lucide-react";
 import { toast } from "sonner";
-import { OverdueBadge, PageLoading, Photo, StatusBadge, WasteCategory, RouteError } from "@/components/app/bits";
+import {
+  OverdueBadge,
+  PageLoading,
+  Photo,
+  StatusBadge,
+  WasteCategory,
+  RouteError,
+} from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useMe } from "@/hooks/use-me";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,7 +37,9 @@ import { categoryLabel, formatLocation, isClosed, isOverdue, STATUS_META } from 
 import { complaintQuery, employeesQuery, PHOTO_BUCKET, type Complaint } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/complaints/$complaintId")({
-  head: () => ({ meta: [{ title: "Complaint — Clean Connect" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Complaint — Clean Connect" }, { name: "robots", content: "noindex" }],
+  }),
   loader: async ({ context, params }) => {
     if (!/^[0-9a-f-]{36}$/i.test(params.complaintId)) throw notFound();
     const data = await context.queryClient.ensureQueryData(complaintQuery(params.complaintId));
@@ -26,7 +50,9 @@ export const Route = createFileRoute("/_authenticated/complaints/$complaintId")(
   notFoundComponent: () => (
     <div className="surface p-10 text-center">
       <h1 className="text-xl font-semibold">Complaint not found</h1>
-      <p className="mt-2 text-sm text-muted-foreground">It may have been removed, or the link is incorrect.</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        It may have been removed, or the link is incorrect.
+      </p>
       <Button asChild className="mt-5">
         <Link to="/feed">Back to the campus feed</Link>
       </Button>
@@ -66,7 +92,10 @@ function ComplaintPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/feed" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
+      <Link
+        to="/feed"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" />
         Campus feed
       </Link>
@@ -84,7 +113,12 @@ function ComplaintPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-6">
           <section className="surface overflow-hidden">
-            <Photo url={report[0]?.url} alt={`Reported waste at ${c.location_name}`} className="aspect-[4/3] w-full" eager />
+            <Photo
+              url={report[0]?.url}
+              alt={`Reported waste at ${c.location_name}`}
+              className="aspect-[4/3] w-full"
+              eager
+            />
             <div className="p-5">
               <h2 className="text-sm font-semibold text-muted-foreground">Description</h2>
               <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{c.description}</p>
@@ -108,7 +142,12 @@ function ComplaintPage() {
                     ) : (
                       <div className="space-y-2">
                         {g.items.map((i) => (
-                          <Photo key={i.id} url={i.url} alt={`${g.label} cleaning`} className="aspect-[4/3] w-full rounded-lg" />
+                          <Photo
+                            key={i.id}
+                            url={i.url}
+                            alt={`${g.label} cleaning`}
+                            className="aspect-[4/3] w-full rounded-lg"
+                          />
                         ))}
                       </div>
                     )}
@@ -124,24 +163,35 @@ function ComplaintPage() {
             </section>
           ) : null}
 
-          <section className="surface p-5">
-            <h2 className="text-lg font-semibold">Status timeline</h2>
-            <ol className="mt-4 space-y-4 border-l-2 border-border pl-5">
-              {history.map((h) => (
-                <li key={h.id} className="relative">
-                  <span className="absolute -left-[27px] top-1 size-3 rounded-full bg-primary ring-4 ring-card" />
-                  <p className="text-sm font-semibold">{STATUS_META[h.status].label}</p>
-                  <p className="text-xs text-muted-foreground">{format(new Date(h.created_at), "d MMM yyyy, h:mm a")}</p>
-                  {h.note ? <p className="mt-1 text-sm text-muted-foreground">{h.note}</p> : null}
-                </li>
-              ))}
-            </ol>
-          </section>
+          {c.limited ? (
+            <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+              The exact position, timeline and cleaning photos are visible to the reporter, the
+              assigned employee and administrators.
+            </p>
+          ) : (
+            <section className="surface p-5">
+              <h2 className="text-lg font-semibold">Status timeline</h2>
+              <ol className="mt-4 space-y-4 border-l-2 border-border pl-5">
+                {history.map((h) => (
+                  <li key={h.id} className="relative">
+                    <span className="absolute -left-[27px] top-1 size-3 rounded-full bg-primary ring-4 ring-card" />
+                    <p className="text-sm font-semibold">{STATUS_META[h.status].label}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(h.created_at), "d MMM yyyy, h:mm a")}
+                    </p>
+                    {h.note ? <p className="mt-1 text-sm text-muted-foreground">{h.note}</p> : null}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
 
         <div className="space-y-6">
           {role === "admin" ? <AdminActions complaint={c} /> : null}
-          {role === "employee" && isAssignee ? <EmployeeActions complaint={c} userId={user.id} /> : null}
+          {role === "employee" && isAssignee ? (
+            <EmployeeActions complaint={c} userId={user.id} />
+          ) : null}
 
           <section className="surface p-5">
             <h2 className="text-lg font-semibold">Details</h2>
@@ -149,7 +199,7 @@ function ComplaintPage() {
             <dl className="mt-4 space-y-4 text-sm">
               <Detail icon={MapPin} label={categoryLabel(c.location_category)}>
                 {formatLocation(c)}
-                {c.latitude !== null && c.longitude !== null ? (
+                {c.limited ? null : c.latitude !== null && c.longitude !== null ? (
                   <a
                     href={`https://www.google.com/maps?q=${c.latitude},${c.longitude}`}
                     target="_blank"
@@ -160,7 +210,9 @@ function ComplaintPage() {
                     <ExternalLink className="size-3" />
                   </a>
                 ) : (
-                  <span className="mt-1 block text-xs text-muted-foreground">No GPS position captured</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    No GPS position captured
+                  </span>
                 )}
               </Detail>
               <Detail icon={CalendarClock} label="Reported">
@@ -176,12 +228,16 @@ function ComplaintPage() {
               <Detail icon={Building2} label="Assigned department">
                 {c.department?.name ?? "Not assigned yet"}
               </Detail>
-              <Detail icon={User} label="Assigned employee">
-                {c.assignee?.full_name || "Not assigned yet"}
-              </Detail>
-              <Detail icon={User} label="Reported by">
-                {c.reporter?.full_name || "A student"}
-              </Detail>
+              {c.limited ? null : (
+                <>
+                  <Detail icon={User} label="Assigned employee">
+                    {c.assignee?.full_name || (c.assigned_to ? "Assigned" : "Not assigned yet")}
+                  </Detail>
+                  <Detail icon={User} label="Reported by">
+                    {c.reporter?.full_name || "A student"}
+                  </Detail>
+                </>
+              )}
             </dl>
             <div className="mt-5 border-t pt-4">
               <p className="mb-2 text-sm font-semibold">Waste category</p>
@@ -199,7 +255,15 @@ function ComplaintPage() {
   );
 }
 
-function Detail({ icon: Icon, label, children }: { icon: typeof MapPin; label: string; children: React.ReactNode }) {
+function Detail({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: typeof MapPin;
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
       <Icon className="mt-0.5 size-4 text-primary" />
@@ -225,22 +289,43 @@ function AdminActions({ complaint: c }: { complaint: Complaint }) {
     return (
       <section className="surface border-primary/40 p-5">
         <h2 className="text-lg font-semibold">Verify this resolution</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Compare the before and after photos, then confirm or send it back.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Compare the before and after photos, then confirm or send it back.
+        </p>
         <Label htmlFor="verify-note" className="mt-4 block">
           Note (optional)
         </Label>
-        <Textarea id="verify-note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className="mt-1.5" />
+        <Textarea
+          id="verify-note"
+          rows={2}
+          maxLength={500}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          className="mt-1.5"
+        />
         <div className="mt-4 flex flex-wrap gap-2">
           <Button
             disabled={verify.isPending || sendBack.isPending}
-            onClick={() => verify.mutate(() => supabase.rpc("verify_complaint", { _complaint: c.id, _approve: true, _note: note }))}
+            onClick={() =>
+              verify.mutate(() =>
+                supabase.rpc("verify_complaint", { _complaint: c.id, _approve: true, _note: note }),
+              )
+            }
           >
             Verify resolution
           </Button>
           <Button
             variant="outline"
             disabled={verify.isPending || sendBack.isPending}
-            onClick={() => sendBack.mutate(() => supabase.rpc("verify_complaint", { _complaint: c.id, _approve: false, _note: note }))}
+            onClick={() =>
+              sendBack.mutate(() =>
+                supabase.rpc("verify_complaint", {
+                  _complaint: c.id,
+                  _approve: false,
+                  _note: note,
+                }),
+              )
+            }
           >
             Send back
           </Button>
@@ -251,7 +336,9 @@ function AdminActions({ complaint: c }: { complaint: Complaint }) {
 
   return (
     <section className="surface border-primary/40 p-5">
-      <h2 className="text-lg font-semibold">{c.assigned_to ? "Reassign" : "Assign to an employee"}</h2>
+      <h2 className="text-lg font-semibold">
+        {c.assigned_to ? "Reassign" : "Assign to an employee"}
+      </h2>
       {employees.length === 0 ? (
         <p className="mt-2 text-sm text-muted-foreground">
           There are no employees yet. Give someone the employee role under{" "}
@@ -281,7 +368,11 @@ function AdminActions({ complaint: c }: { complaint: Complaint }) {
           <Button
             className="mt-4"
             disabled={!employee || employee === c.assigned_to || assign.isPending}
-            onClick={() => assign.mutate(() => supabase.rpc("assign_complaint", { _complaint: c.id, _employee: employee }))}
+            onClick={() =>
+              assign.mutate(() =>
+                supabase.rpc("assign_complaint", { _complaint: c.id, _employee: employee }),
+              )
+            }
           >
             {assign.isPending ? <Loader2 className="animate-spin" /> : null}
             Assign complaint
@@ -308,9 +399,12 @@ function EmployeeActions({ complaint: c, userId }: { complaint: Complaint; userI
       return;
     }
     upload.mutate(async () => {
-      const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const ext =
+        (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const path = `${userId}/${c.id}/${crypto.randomUUID()}.${ext}`;
-      const stored = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { contentType: file.type });
+      const stored = await supabase.storage
+        .from(PHOTO_BUCKET)
+        .upload(path, file, { contentType: file.type });
       if (stored.error) return { error: stored.error };
       return supabase.from("complaint_images").insert({ complaint_id: c.id, kind, path });
     });
@@ -321,7 +415,13 @@ function EmployeeActions({ complaint: c, userId }: { complaint: Complaint; userI
       <section className="surface border-primary/40 p-5">
         <h2 className="text-lg font-semibold">This complaint is assigned to you</h2>
         <p className="mt-1 text-sm text-muted-foreground">Accept it to start work.</p>
-        <Button className="mt-4" disabled={accept.isPending} onClick={() => accept.mutate(() => supabase.rpc("accept_complaint", { _complaint: c.id }))}>
+        <Button
+          className="mt-4"
+          disabled={accept.isPending}
+          onClick={() =>
+            accept.mutate(() => supabase.rpc("accept_complaint", { _complaint: c.id }))
+          }
+        >
           {accept.isPending ? <Loader2 className="animate-spin" /> : null}
           Accept complaint
         </Button>
@@ -334,15 +434,39 @@ function EmployeeActions({ complaint: c, userId }: { complaint: Complaint; userI
   return (
     <section className="surface border-primary/40 p-5">
       <h2 className="text-lg font-semibold">Update this complaint</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Upload a photo before and after cleaning, then mark it resolved.</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Upload a photo before and after cleaning, then mark it resolved.
+      </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <input ref={beforeInput} type="file" accept="image/*" className="sr-only" aria-label="Before cleaning photo" onChange={(e) => uploadPhoto("before", e.target.files?.[0])} />
-        <input ref={afterInput} type="file" accept="image/*" className="sr-only" aria-label="After cleaning photo" onChange={(e) => uploadPhoto("after", e.target.files?.[0])} />
-        <Button variant="outline" disabled={upload.isPending} onClick={() => beforeInput.current?.click()}>
+        <input
+          ref={beforeInput}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          aria-label="Before cleaning photo"
+          onChange={(e) => uploadPhoto("before", e.target.files?.[0])}
+        />
+        <input
+          ref={afterInput}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          aria-label="After cleaning photo"
+          onChange={(e) => uploadPhoto("after", e.target.files?.[0])}
+        />
+        <Button
+          variant="outline"
+          disabled={upload.isPending}
+          onClick={() => beforeInput.current?.click()}
+        >
           <ImagePlus />
           Before photo
         </Button>
-        <Button variant="outline" disabled={upload.isPending} onClick={() => afterInput.current?.click()}>
+        <Button
+          variant="outline"
+          disabled={upload.isPending}
+          onClick={() => afterInput.current?.click()}
+        >
           <ImagePlus />
           After photo
         </Button>
@@ -350,16 +474,29 @@ function EmployeeActions({ complaint: c, userId }: { complaint: Complaint; userI
       <Label htmlFor="resolve-note" className="mt-4 block">
         Note (optional)
       </Label>
-      <Textarea id="resolve-note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className="mt-1.5" />
+      <Textarea
+        id="resolve-note"
+        rows={2}
+        maxLength={500}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        className="mt-1.5"
+      />
       <Button
         className="mt-4 w-full"
         disabled={!hasAfter || resolve.isPending}
-        onClick={() => resolve.mutate(() => supabase.rpc("resolve_complaint", { _complaint: c.id, _note: note }))}
+        onClick={() =>
+          resolve.mutate(() => supabase.rpc("resolve_complaint", { _complaint: c.id, _note: note }))
+        }
       >
         {resolve.isPending ? <Loader2 className="animate-spin" /> : null}
         Mark as resolved
       </Button>
-      {hasAfter ? null : <p className="mt-2 text-xs text-muted-foreground">An after-cleaning photo is required first.</p>}
+      {hasAfter ? null : (
+        <p className="mt-2 text-xs text-muted-foreground">
+          An after-cleaning photo is required first.
+        </p>
+      )}
     </section>
   );
 }

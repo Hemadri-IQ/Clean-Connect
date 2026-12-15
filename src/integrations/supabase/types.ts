@@ -487,7 +487,28 @@ export type Database = {
         }
         Returns: undefined
       }
+      campus_feed: {
+        Args: { _id?: string; _limit?: number }
+        Returns: {
+          area_detail: string
+          code: string
+          created_at: string
+          department: string
+          description: string
+          due_at: string
+          floor: string
+          id: string
+          location_category: Database["public"]["Enums"]["location_category"]
+          location_name: string
+          photo_path: string
+          resolved_at: string
+          room: string
+          status: Database["public"]["Enums"]["complaint_status"]
+          waste_category: string
+        }[]
+      }
       campus_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      can_read_complaint_photo: { Args: { _name: string }; Returns: boolean }
       employee_performance: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -507,6 +528,14 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      leaderboard: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          is_me: boolean
+          points: number
+        }[]
       }
       my_report_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       resolve_complaint: {

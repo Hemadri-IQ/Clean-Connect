@@ -117,12 +117,12 @@ function RewardsPage() {
           ) : (
             <ol className="divide-y">
               {data.leaders.map((l, i) => (
-                <li key={l.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 text-sm">
+                <li key={`${i}-${l.full_name}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 text-sm">
                   <span className="flex size-7 items-center justify-center rounded-full bg-muted text-xs font-bold tabular-nums">
                     {i + 1}
                   </span>
-                  <span className={cn("truncate", l.id === user.id && "font-semibold text-primary")}>
-                    {l.full_name || "Unnamed"} {l.id === user.id ? "(you)" : ""}
+                  <span className={cn("truncate", l.is_me && "font-semibold text-primary")}>
+                    {l.full_name || "Unnamed"} {l.is_me ? "(you)" : ""}
                   </span>
                   <span className="font-semibold tabular-nums">{l.points}</span>
                 </li>

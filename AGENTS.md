@@ -38,3 +38,5 @@ use the editor.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate) and read data with the browser client through `src/lib/queries.ts`. Why: access rules are enforced by the database for the signed-in user.
 - Photos are in the private `complaint-images` bucket under `<user id>/...` and shown through signed links. Why: campus photos are not public.
 - Pure rules (roles, overdue, location fields) stay in `src/lib/domain.ts` with tests in `src/test/domain.test.ts`.
+- Full complaint rows, their photos records and history are readable only by the reporter, the assignee and admins; everyone else reads complaints through the `campus_feed` database function (`feedQuery`), which omits GPS, people and notes. Why: sign-up is open, so the feed must not expose private details.
+- Other people's names and points are read only through `leaderboard()`; `profiles` is not community-readable. Why: student IDs must stay private.
