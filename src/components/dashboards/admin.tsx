@@ -39,7 +39,7 @@ export function AdminDashboard() {
         </Button>
       </PageHeader>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard icon={ClipboardList} label="Total complaints" value={stats.total} />
         <StatCard icon={Hourglass} label="Pending" value={stats.pending} tone="warning" />
         <StatCard icon={CheckCircle2} label="Resolved" value={stats.resolved} tone="primary" />
