@@ -39,6 +39,28 @@ export type Database = {
         }
         Relationships: []
       }
+      campus_map_settings: {
+        Row: {
+          id: boolean
+          latitude: number
+          longitude: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          latitude: number
+          longitude: number
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          latitude?: number
+          longitude?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       complaint_assignments: {
         Row: {
           accepted_at: string | null
@@ -489,6 +511,32 @@ export type Database = {
       }
       campus_feed: {
         Args: { _id?: string; _limit?: number }
+        Returns: {
+          area_detail: string
+          code: string
+          created_at: string
+          department: string
+          description: string
+          due_at: string
+          floor: string
+          id: string
+          location_category: Database["public"]["Enums"]["location_category"]
+          location_name: string
+          photo_path: string
+          resolved_at: string
+          room: string
+          status: Database["public"]["Enums"]["complaint_status"]
+          waste_category: string
+        }[]
+      }
+      campus_feed_search: {
+        Args: {
+          _category?: Database["public"]["Enums"]["location_category"]
+          _limit?: number
+          _offset?: number
+          _search?: string
+          _since?: string
+        }
         Returns: {
           area_detail: string
           code: string

@@ -15,6 +15,13 @@
       "when": 1797327600456,
       "tag": "0001_tighten_read_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797483861297,
+      "tag": "0002_campus_map_and_feed_filters",
+      "breakpoints": true
     }
   ]
 }
